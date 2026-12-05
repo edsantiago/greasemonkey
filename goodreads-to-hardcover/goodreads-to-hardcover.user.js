@@ -59,9 +59,9 @@
             return;
         }
 
-        var title = document.querySelectorAll('[data-testid="bookTitle"]');
-        if (! title) {
-            return false;
+        var actions = document.getElementsByClassName('BookActions__button');
+        if (!actions) {
+            return;
         }
 
         const centerDiv = document.createElement('div');
@@ -70,7 +70,7 @@
         centerDiv.appendChild(makeButton('Hardcover', '#4338ca', `https://hardcover.app/edition/isbn/${isbn}`));
 
 
-        title[0].parentNode.insertBefore(centerDiv, title[0].nextSibling);
+        actions[0].parentNode.insertBefore(centerDiv, actions[0].nextSibling);
     }
 
     // Observer to detect when the target elements are available
