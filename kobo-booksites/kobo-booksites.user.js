@@ -2,7 +2,7 @@
 // @name         Kobo-Link-to-Book-Sites
 // @namespace    https://github.com/edsantiago/greasemonkey
 // @downloadURL  https://raw.githubusercontent.com/edsantiago/greasemonkey/master/kobo-booksites/kobo-booksites.user.js
-// @version      0.3
+// @version      0.4
 // @description  Adds buttons on kobo.com book pages linking to GR/Hardcover
 // @match        https://*.kobo.com/*
 // @grant        none
@@ -12,7 +12,9 @@
 /*
 ** Changelog:
 **
-** 2026-12-05  0.3  kobo has changed their layout
+** 2026-12-05  0.4  0.3 didn't work. Try waiting for Save-Preview button
+**
+** 2026-12-04  0.3  kobo has changed their layout
 **
 ** 2024-12-08  0.2  roughly working implementation
 **
@@ -59,14 +61,12 @@
         return button;
     }
 
-    function addButtons() {
+    function addButtons(mainimage) {
         // Make sure page is for a book and includes ISBN
         var isbn = findisbn();
         if (! isbn) {
             return;
         }
-
-        var mainimage = document.querySelectorAll('[data-testid="cover"]');
 
         const centerDiv = document.createElement('div');
         centerDiv.style.textAlign = 'center';
@@ -74,8 +74,22 @@
 
         centerDiv.appendChild(makeButton('Hardcover', '#4338ca', `https://hardcover.app/edition/isbn/${isbn}`));
 
-        mainimage[0].parentNode.insertBefore(centerDiv, mainimage[0].nextSibling);
+        mainimage.parentNode.insertBefore(centerDiv, mainimage.nextSibling);
     }
 
-    window.addEventListener("load", addButtons, false);
+    // Observer to detect when the target elements are available
+    const observer = new MutationObserver(() => {
+        var mainimage = document.querySelectorAll('[data-testid="cover"]');
+        var saveprvw  = document.querySelectorAll('[data-testid="save-preview"]');
+
+        if (mainimage && mainimage[0].complete && mainimage[0].naturalWidth > 0) {
+            if (saveprvw && saveprvw[0].textContent) {
+                addButtons(mainimage[0]);
+                observer.disconnect(); // Stop observing once the button is added
+            }
+        }
+    });
+
+    // Start observing for changes in the DOM
+    observer.observe(document.body, { childList: true, subtree: true });
 })();
