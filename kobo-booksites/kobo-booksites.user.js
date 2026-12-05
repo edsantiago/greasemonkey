@@ -2,15 +2,17 @@
 // @name         Kobo-Link-to-Book-Sites
 // @namespace    https://github.com/edsantiago/greasemonkey
 // @downloadURL  https://raw.githubusercontent.com/edsantiago/greasemonkey/master/kobo-booksites/kobo-booksites.user.js
-// @version      0.2
+// @version      0.3
 // @description  Adds buttons on kobo.com book pages linking to GR/Hardcover
 // @match        https://*.kobo.com/*
 // @grant        none
-// @license MIT
+// @license      MIT
 // ==/UserScript==
 
 /*
 ** Changelog:
+**
+** 2026-12-05  0.3  kobo has changed their layout
 **
 ** 2024-12-08  0.2  roughly working implementation
 **
@@ -22,10 +24,10 @@
     'use strict';
 
     function findisbn() {
-        const metadata = document.getElementsByClassName('bookitem-secondary-metadata');
-        if (metadata) {
-            if (metadata[0].innerText.includes('eBook Details')) {
-                var match = metadata[0].innerText.match(/Book ID:\s+(\d+)/);
+        var lis = document.getElementsByTagName('li');
+        if (lis) {
+            for (var i=0; i < lis.length; i++) {
+                var match = lis[i].innerText.match(/ISBN:\s+(\d+)/);
                 if (match && match[1]) {
                     return match[1];
                 }
@@ -57,32 +59,23 @@
         return button;
     }
 
-    function addButton(mainimage) {
+    function addButtons() {
         // Make sure page is for a book and includes ISBN
         var isbn = findisbn();
         if (! isbn) {
             return;
         }
 
+        var mainimage = document.querySelectorAll('[data-testid="cover"]');
+
         const centerDiv = document.createElement('div');
         centerDiv.style.textAlign = 'center';
         centerDiv.appendChild(makeButton('Goodreads', '#377458', `https://www.goodreads.com/book/isbn?isbn=${isbn}`));
 
-        centerDiv.appendChild(makeButton('Hardcover', '#4338ca', `https://hardcover.app/search?q=${isbn}&type=Books`));
+        centerDiv.appendChild(makeButton('Hardcover', '#4338ca', `https://hardcover.app/edition/isbn/${isbn}`));
 
-        mainimage.parentNode.insertBefore(centerDiv, mainimage.nextSibling);
+        mainimage[0].parentNode.insertBefore(centerDiv, mainimage[0].nextSibling);
     }
 
-    // Observer to detect when the target elements are available
-    const observer = new MutationObserver(() => {
-        const mainimage = document.getElementsByClassName('main-product-image');
-
-        if (mainimage) {
-            addButton(mainimage[0]);
-            observer.disconnect(); // Stop observing once the button is added
-        }
-    });
-
-    // Start observing for changes in the DOM
-    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("load", addButtons, false);
 })();
