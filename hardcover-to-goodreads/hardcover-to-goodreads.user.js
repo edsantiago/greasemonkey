@@ -63,23 +63,25 @@
 
         var title = document.querySelectorAll('h1[class*="text-2xl"]');
         if (!title || (title.length < 1)) {
+            console.log("no title");
             return;
         }
         console.log(title);
 
-        const centerDiv = document.createElement('div');
+        const centerDiv = document.createElement('span');
         centerDiv.style.textAlign = 'center';
 
         centerDiv.appendChild(makeButton('Goodreads', '#377458', `https://www.goodreads.com/book/isbn?isbn=${isbn}`));
 
-        title[0].parentNode.insertBefore(centerDiv, title[0].nextSibling);
+        // title[0].parentNode.insertBefore(centerDiv, title[0].nextSibling);
+        title[0].innerHTML = title[0].innerHTML + centerDiv.innerHTML;
     }
 
     // Observer to detect when the target elements are available
     const observer = new MutationObserver(() => {
         var title = document.querySelectorAll('button[aria-label="Change status"]');
 
-        if (title && !(title.textContent.includes("Loading")) {
+        if (title) {
             addButton();
             observer.disconnect(); // Stop observing once the button is added
         }
