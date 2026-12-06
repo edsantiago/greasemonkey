@@ -2,7 +2,7 @@
 // @name         Goodreads-to-Hardcover
 // @namespace    https://github.com/edsantiago/greasemonkey
 // @downloadURL  https://raw.githubusercontent.com/edsantiago/greasemonkey/main/goodreads-to-hardcover.user.js
-// @version      0.1
+// @version      0.2
 // @description  Adds buttons on goodreads.com book pages linking to Hardcover
 // @match        https://*.goodreads.com/*
 // @grant        none
@@ -12,11 +12,24 @@
 /*
 ** Changelog:
 **
+** 2026-12-05  0.2  look for ISBN in header application/ld+json script
 ** 2026-12-05  0.1  initial version
 */
 
 (function () {
     function findisbn() {
+        // Page includes a block with ISBN, title, other stuff
+        var ldj = document.querySelectorAll('script[type="application/ld+json"]');
+        if (ldj) {
+            for (var i=0; i < ldj.length; i++) {
+                var jldj = JSON.parse(ldj[i].innerText);
+                if (jldj.isbn) {
+                    return jldj.isbn;
+                }
+            }
+        }
+        console.log("no isbn found in ld+json, trying DescListItem");
+
         var lis = document.getElementsByClassName('DescListItem');
         if (lis) {
             for (var i=0; i < lis.length; i++) {
