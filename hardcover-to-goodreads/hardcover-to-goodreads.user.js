@@ -94,5 +94,21 @@
     });
 
     // Start observing for changes in the DOM
+    // FIXME: 2026-12-05: hardcover clicks don't seem to reload pages!
     observer.observe(document.body, { childList: true, subtree: true });
+
+    const observeUrlChange = () => {
+        let oldHref = document.location.href;
+        const body = document.querySelector('body');
+        const observer = new MutationObserver(mutations => {
+            if (oldHref !== document.location.href) {
+                oldHref = document.location.href;
+                /* Changed ! your code here */
+                observer.observe(document.body, { childList: true, subtree: true });
+            }
+        });
+        observer.observe(body, { childList: true, subtree: true });
+    };
+
+    window.onload = observeUrlChange;
 })();
