@@ -62,7 +62,7 @@
         }
 
         var title = document.querySelectorAll('h1[class*="text-2xl"]');
-        if (!title || (title.length < 1)) {
+        if (!title) {
             console.log("no title");
             return;
         }
@@ -79,9 +79,15 @@
 
     // Observer to detect when the target elements are available
     const observer = new MutationObserver(() => {
-        var title = document.querySelectorAll('button[aria-label="Change status"]');
+        var btnChange = document.querySelectorAll('button[aria-label="Change status"]');
 
-        if (title) {
+        if (btnChange) {
+            for (var i=0; i < btnChange.length; i++) {
+                if (btnChange[i].textContent.includes("Loading..")) {
+                    return;
+                }
+            }
+
             addButton();
             observer.disconnect(); // Stop observing once the button is added
         }
