@@ -100,14 +100,14 @@
     const observeUrlChange = () => {
         let oldHref = document.location.href;
         const body = document.querySelector('body');
-        const observer = new MutationObserver(mutations => {
+        const observer2 = new MutationObserver(mutations => {
             if (oldHref !== document.location.href) {
                 oldHref = document.location.href;
                 /* Changed ! your code here */
                 observer.observe(document.body, { childList: true, subtree: true });
             }
         });
-        observer.observe(body, { childList: true, subtree: true });
+        observer2.observe(body, { childList: true, subtree: true });
     };
 
     window.onload = observeUrlChange;
